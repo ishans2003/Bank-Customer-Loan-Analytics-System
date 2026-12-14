@@ -1,0 +1,59 @@
+# Bank Customer & Loan Analytics System (MySQL)
+
+A SQL project that models a retail bank and answers 60 analysis questions on customers, accounts, transactions and loans, finishing with a short business report.
+
+- **Database:** `bank_analytics` (MySQL 8.x)
+- **Tables:** 6 (`branches`, `customers`, `accounts`, `transactions`, `loans`, `loan_payments`)
+- **Queries:** 60, from basic filters to window functions and CTEs
+- **Data:** fully synthetic (fictional names, 8 branches, 120 customers, 181 accounts, 1,310 transactions, 77 loans, 1,848 loan payments)
+
+## ER diagram
+
+```mermaid
+erDiagram
+    BRANCHES ||--o{ CUSTOMERS : "home branch"
+    BRANCHES ||--o{ ACCOUNTS : holds
+    BRANCHES ||--o{ LOANS : issues
+    CUSTOMERS ||--o{ ACCOUNTS : owns
+    CUSTOMERS ||--o{ LOANS : borrows
+    ACCOUNTS ||--o{ TRANSACTIONS : records
+    LOANS ||--o{ LOAN_PAYMENTS : "repaid by"
+
+    BRANCHES { int branch_id PK  string branch_name  string city  string state  string manager_name  date opened_date }
+    CUSTOMERS { int customer_id PK  string first_name  string last_name  enum gender  date date_of_birth  string email  string city  decimal annual_income  int credit_score  date joined_date  int branch_id FK }
+    ACCOUNTS { int account_id PK  int customer_id FK  int branch_id FK  enum account_type  decimal balance  date opened_date  enum status }
+    TRANSACTIONS { int transaction_id PK  int account_id FK  enum txn_type  decimal amount  date txn_date  enum channel }
+    LOANS { int loan_id PK  int customer_id FK  int branch_id FK  enum loan_type  decimal principal  decimal interest_rate  int tenure_months  date start_date  enum status }
+    LOAN_PAYMENTS { int payment_id PK  int loan_id FK  date payment_date  decimal amount_paid  enum payment_status }
+```
+
+## How to run
+
+```bash
+mysql -u root -p < sql/01_schema.sql      # creates database + 6 tables + indexes
+mysql -u root -p < sql/02_seed_data.sql   # loads the synthetic data
+mysql -u root -p < sql/03_queries.sql     # runs all 60 queries
+```
+
+Or open the three files in MySQL Workbench and run them in order. Each query in `03_queries.sql` is labelled `Q1` to `Q60`, so you can run them one at a time.
+
+## What the 60 queries cover
+
+| Queries | Topic | Skills shown |
+|---|---|---|
+| Q1–Q10 | Basic filtering | `WHERE`, `ORDER BY`, `LIMIT`, `BETWEEN` |
+| Q11–Q22 | Aggregations | `GROUP BY`, `HAVING`, `SUM/AVG/COUNT`, date functions |
+| Q23–Q34 | Joins | `INNER`/`LEFT JOIN`, multi-table joins, anti-joins |
+| Q35–Q44 | Subqueries | scalar, correlated, `IN`, `NOT IN`, `NOT EXISTS` |
+| Q45–Q54 | Window functions & CTEs | `RANK`, `DENSE_RANK`, `ROW_NUMBER`, `LAG`, bucket assignment, running totals |
+| Q55–Q60 | Business & risk analysis | late-payment rate, loan-to-income, customer segments, dormancy, branch scorecard |
+
+## Business report
+
+See [`docs/business_report.md`](docs/business_report.md) for the findings drawn from these queries.
+
+## Notes
+
+- All data is generated for learning purposes. Account balances are not reconciled with the transaction history.
+- Dataset "today" is `2025-12-31`; time-based queries (e.g. Q59) use that date.
+- Tested on a MySQL-compatible server (MariaDB 10.11) with all 60 queries returning results.
